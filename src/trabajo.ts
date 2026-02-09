@@ -1,18 +1,24 @@
+import promptSync from "prompt-sync";
+const prompt = promptSync();
+
+// ================= INTERFACES =================
+
 interface IEstudiante {
-    id: number;
-    nombre: string;
-    edad: number;
-    carrera: string;
-    activo: boolean;
-    promedio: number;
-}
-interface Iresultado<T> {
-    ok: boolean;
-    mensaje: string;
-    data?: T;
+  id: number;
+  nombre: string;
+  edad: number;
+  carrera: string;
+  activo: boolean;
+  promedio: number;
 }
 
-//clases
+interface IResultado<T> {
+  ok: boolean;
+  mensaje: string;
+  data?: T;
+}
+
+// ================= CLASES =================
 
 class Estudiante implements IEstudiante {
   constructor(
@@ -28,7 +34,7 @@ class Estudiante implements IEstudiante {
 class SistemaEstudiantes {
   private estudiantes: Estudiante[] = [];
 
-  agregar(est: Estudiante): Iresultado<Estudiante> {
+  agregar(est: Estudiante): IResultado<Estudiante> {
     for (let e of this.estudiantes) {
       if (e.id === est.id) {
         return { ok: false, mensaje: "ID repetido" };
@@ -51,7 +57,7 @@ class SistemaEstudiantes {
     return this.estudiantes;
   }
 
-  buscarPorId(id: number): Iresultado<Estudiante> {
+  buscarPorId(id: number): IResultado<Estudiante> {
     for (let e of this.estudiantes) {
       if (e.id === id) {
         return { ok: true, mensaje: "Estudiante encontrado", data: e };
@@ -60,7 +66,7 @@ class SistemaEstudiantes {
     return { ok: false, mensaje: "Estudiante no encontrado" };
   }
 
-  actualizarPromedio(id: number, nuevoPromedio: number): Iresultado<Estudiante> {
+  actualizarPromedio(id: number, nuevoPromedio: number): IResultado<Estudiante> {
     if (nuevoPromedio < 0 || nuevoPromedio > 10) {
       return { ok: false, mensaje: "Promedio no válido" };
     }
@@ -74,7 +80,7 @@ class SistemaEstudiantes {
     return { ok: false, mensaje: "Estudiante no encontrado" };
   }
 
-  cambiarEstado(id: number, activo: boolean): Iresultado<Estudiante> {
+  cambiarEstado(id: number, activo: boolean): IResultado<Estudiante> {
     for (let e of this.estudiantes) {
       if (e.id === id) {
         e.activo = activo;
@@ -105,49 +111,86 @@ class SistemaEstudiantes {
   }
 }
 
-//funciones sueltas
+// ================= FUNCIONES =================
 
 function mostrarMenu(): void {
-    console.log("==== SISTEMA DE ESTUDIANTES ====");
-    console.log("1. Agregar estudiante");
-    console.log("2. Listar estudiantes");
-    console.log("3. Buscar estudiante por ID");
-    console.log("4. Actualizar promedio");
-    console.log("5. Cambiar estado (activo/inactivo)");
-    console.log("6. Listar estudiantes activos");
-    console.log("7. Promedio general de estudiantes");
-    console.log("0. Salir");
-    console.log("================================");
-}   
-
-function ejecutarDemo(sistema: SistemaEstudiantes): void {
-    console.log("\n--- AGREGANDO ESTUDIANTES ---");
-    console.log(sistema.agregar(new Estudiante(1, "Ana", 20, "Ingeniería", true, 8.5)));
-    console.log(sistema.agregar(new Estudiante(2, "Luis", 22, "Medicina", true, 9.0)));
-    console.log(sistema.agregar(new Estudiante(1, "Carlos", 19, "Derecho", false, 7.5)));
-    console.log(sistema.agregar(new Estudiante(3, "Marta", 17, "Arquitectura", true, 11.0)));
-
-    console.log("\n--- LISTANDO ESTUDIANTES ---");
-    console.log(sistema.listar());
-
-    console.log("\n--- BUSCANDO ESTUDIANTE POR ID ---");
-    console.log(sistema.buscarPorId(2));
-    console.log(sistema.buscarPorId(5));    
-
-    console.log("\n--- ACTUALIZANDO PROMEDIO ---");
-    console.log(sistema.actualizarPromedio(2, 9.5));
-    console.log(sistema.actualizarPromedio(3, 10.5));
-
-    console.log("\n--- CAMBIANDO ESTADO ---");
-    console.log(sistema.cambiarEstado(1, false));
-
-    console.log("\n--- LISTANDO ESTUDIANTES ACTIVOS ---");
-    console.log(sistema.listarActivos());
-
-    console.log("\n--- PROMEDIO GENERAL DE ESTUDIANTES ---");
-    console.log("Promedio General:", sistema.promedioGeneral());
+  console.log("\n===== SISTEMA DE ESTUDIANTES =====");
+  console.log("1. Agregar estudiante");
+  console.log("2. Listar estudiantes");
+  console.log("3. Buscar estudiante por ID");
+  console.log("4. Actualizar promedio");
+  console.log("5. Cambiar estado (activo/inactivo)");
+  console.log("6. Listar estudiantes activos");
+  console.log("7. Promedio general");
+  console.log("0. Salir");
 }
 
-const sistema = new SistemaEstudiantes();
-mostrarMenu();
-ejecutarDemo(sistema);
+// ================= SCRIPT DE EJECUCIÓN =================
+
+function main(): void {
+  const sistema = new SistemaEstudiantes();
+  let opcion: number;
+
+  do {
+    mostrarMenu();
+    opcion = Number(prompt("Seleccione una opción: "));
+
+    switch (opcion) {
+      case 1:
+        const id = Number(prompt("ID: "));
+        const nombre = prompt("Nombre: ");
+        const edad = Number(prompt("Edad: "));
+        const carrera = prompt("Carrera: ");
+        const promedio = Number(prompt("Promedio: "));
+
+        console.log(
+          sistema.agregar(
+            new Estudiante(id, nombre, edad, carrera, true, promedio)
+          )
+        );
+        break;
+
+      case 2:
+        console.log(sistema.listar());
+        break;
+
+      case 3:
+        console.log(
+          sistema.buscarPorId(Number(prompt("ID a buscar: ")))
+        );
+        break;
+
+      case 4:
+        console.log(
+          sistema.actualizarPromedio(
+            Number(prompt("ID: ")),
+            Number(prompt("Nuevo promedio: "))
+          )
+        );
+        break;
+
+      case 5:
+        console.log(
+          sistema.cambiarEstado(
+            Number(prompt("ID: ")),
+            false
+          )
+        );
+        break;
+
+      case 6:
+        console.log(sistema.listarActivos());
+        break;
+
+      case 7:
+        console.log("Promedio general:", sistema.promedioGeneral());
+        break;
+    }
+
+  } while (opcion !== 0);
+
+  console.log("Programa finalizado.");
+}
+
+// ===== EJECUCIÓN DESDE TRABAJO.TS =====
+main();

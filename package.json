@@ -1,16 +1,17 @@
 {
-  "name": "trabajo-ts",
+  "name": "mini_proyecto",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Sistema de estudiantes en TypeScript",
+  "main": "dist/trabajo.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc",
+    "start": "node dist/trabajo.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "dependencies": {
+    "prompt-sync": "^4.2.0"
+  },
   "devDependencies": {
-    "typescript": "^5.9.3"
+    "@types/prompt-sync": "^4.2.3",
+    "typescript": "^5.3.3"
   }
 }
